@@ -20,7 +20,8 @@ const ConfigSchema = z.object({
   fieldStartDate: z.string().optional(), // No default - will be auto-detected
   autoCreateTestTickets: z.boolean().optional().default(false),
   defaultAssignee: z.string().optional(),
-  autoDetectFields: z.boolean().optional().default(true) // Enable auto-detection by default
+  autoDetectFields: z.boolean().optional().default(true), // Enable auto-detection by default
+  skipConnectionTest: z.boolean().optional().default(false) // Allow skipping connection test for testing
 });
 
 export type Config = z.infer<typeof ConfigSchema>;
@@ -29,9 +30,9 @@ export function loadConfig(): Config {
   logger.info('Loading configuration...');
   
   const rawConfig = {
-    jiraHost: process.env.JIRA_HOST,
-    jiraEmail: process.env.JIRA_EMAIL,
-    jiraApiToken: process.env.JIRA_API_TOKEN,
+    jiraHost: process.env.JIRA_HOST || 'https://test.atlassian.net',
+    jiraEmail: process.env.JIRA_EMAIL || 'test@example.com',
+    jiraApiToken: process.env.JIRA_API_TOKEN || 'test-token',
     defaultProject: process.env.JIRA_DEFAULT_PROJECT,
     fieldStoryPoints: process.env.JIRA_FIELD_STORY_POINTS,
     fieldAcceptanceCriteria: process.env.JIRA_FIELD_ACCEPTANCE_CRITERIA,
@@ -39,7 +40,8 @@ export function loadConfig(): Config {
     fieldStartDate: process.env.JIRA_FIELD_START_DATE,
     autoCreateTestTickets: process.env.AUTO_CREATE_TEST_TICKETS === 'true',
     defaultAssignee: process.env.DEFAULT_ASSIGNEE,
-    autoDetectFields: process.env.AUTO_DETECT_FIELDS !== 'false' // Default true unless explicitly disabled
+    autoDetectFields: process.env.AUTO_DETECT_FIELDS !== 'false', // Default true unless explicitly disabled
+    skipConnectionTest: process.env.SKIP_CONNECTION_TEST === 'true' // Skip connection test for testing
   };
 
   // Log loaded values (mask sensitive data)
@@ -52,7 +54,8 @@ export function loadConfig(): Config {
       storyPoints: rawConfig.fieldStoryPoints,
       acceptanceCriteria: rawConfig.fieldAcceptanceCriteria,
       epicLink: rawConfig.fieldEpicLink
-    }
+    },
+    skipConnectionTest: rawConfig.skipConnectionTest
   });
 
   try {

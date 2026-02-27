@@ -70,20 +70,24 @@ async function main() {
 
     const client = new JiraClient(config.jiraHost, config.jiraEmail, config.jiraApiToken);
 
-    // Test connection
-    logger.info('Testing Jira connection...');
-    const connectionOk = await client.testConnection();
-    if (!connectionOk) {
-      logger.error('Failed to connect to Jira. Please check your credentials.');
-      console.error('\n⚠️  Failed to connect to Jira!');
-      console.error('Please check:');
-      console.error('1. JIRA_HOST is correct (e.g., https://company.atlassian.net)');
-      console.error('2. JIRA_EMAIL matches your Atlassian account');
-      console.error('3. JIRA_API_TOKEN is valid (create at https://id.atlassian.com/manage-profile/security/api-tokens)');
-      console.error('\nRun DEBUG=* to see detailed error messages\n');
-      process.exit(1);
+    // Test connection (skip if in test mode)
+    if (!config.skipConnectionTest) {
+      logger.info('Testing Jira connection...');
+      const connectionOk = await client.testConnection();
+      if (!connectionOk) {
+        logger.error('Failed to connect to Jira. Please check your credentials.');
+        console.error('\n⚠️  Failed to connect to Jira!');
+        console.error('Please check:');
+        console.error('1. JIRA_HOST is correct (e.g., https://company.atlassian.net)');
+        console.error('2. JIRA_EMAIL matches your Atlassian account');
+        console.error('3. JIRA_API_TOKEN is valid (create at https://id.atlassian.com/manage-profile/security/api-tokens)');
+        console.error('\nRun DEBUG=* to see detailed error messages\n');
+        process.exit(1);
+      }
+      logger.info('Jira connection successful');
+    } else {
+      logger.info('Skipping Jira connection test (test mode)');
     }
-    logger.info('Jira connection successful');
 
     // Get all handlers
     const tools = createIssueTools(client, config);
